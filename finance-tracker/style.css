@@ -1,0 +1,297 @@
+:root{
+  --bg:#ffffff;
+  --panel:#ffffff;
+  --ink:#111111;
+  --muted:#767676;
+  --accent:#0e9f6e;
+  --accent-dark:#0b7a56;
+  --accent-soft:#e3f6ef;
+  --line:#e8e8e8;
+  --red:#c0392b;
+  --tab-active-bg:#e9e9e9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121212; --panel:#1c1c1c; --ink:#f0f0f0; --muted:#9a9a9a;
+    --accent-soft:#163a2e; --line:#2c2c2c; --tab-active-bg:#2a2a2a;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+}
+#app-header{
+  background:var(--panel);
+  color:var(--ink);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:50;
+  flex:0 0 auto;
+  padding-top:env(safe-area-inset-top);
+}
+.header-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 6px;
+}
+#app-header h1{font-size:18px;margin:0;font-weight:bold;color:var(--ink)}
+.header-actions{display:flex;align-items:center;gap:9px}
+#btn-settings{
+  background:var(--tab-active-bg);border:1px solid var(--line);color:var(--ink);
+  border-radius:50%;width:34px;height:34px;font-size:16px;line-height:1;cursor:pointer;flex-shrink:0;
+}
+#tab-nav{display:flex;gap:4px;flex-wrap:wrap;padding:6px 12px 10px}
+.tab-btn{
+  flex:1;background:transparent;border:none;color:var(--muted);
+  padding:8px 6px;border-radius:20px;cursor:pointer;font-size:14px;font-weight:bold;font-family:inherit;
+}
+.tab-btn.active{background:var(--tab-active-bg);color:var(--ink)}
+#app-main{padding:14px;max-width:900px;margin:0 auto;flex:1 1 auto;display:flex;flex-direction:column;width:100%}
+.tab-panel{display:none;flex-direction:column}
+.tab-panel.active{display:flex;flex:1 1 auto;min-height:0}
+
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink);
+  padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-family:inherit;
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:bold}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.ghost{background:transparent}
+.btn.danger{background:#fff;border-color:var(--red);color:var(--red)}
+.btn.small{padding:4px 10px;font-size:12px}
+
+/* ===== 월 이동 바 ===== */
+.month-nav{
+  display:flex;align-items:center;gap:8px;
+  background:#fafafa;color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;margin-bottom:12px;
+}
+.month-nav-label{flex:1;text-align:center;font-weight:bold;font-size:15px}
+.month-nav-btn{background:#fff;border-color:var(--line);color:var(--ink);font-weight:bold}
+
+/* ===== 가계부 ===== */
+.ledger-toolbar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.ledger-projected-note{margin:-4px 0 10px;text-align:right}
+.ledger-summary{display:flex;gap:8px;margin-bottom:10px}
+.ledger-summary-item{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.ledger-summary-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.ledger-summary-value{font-size:16px;font-weight:bold}
+.ledger-summary-item.income .ledger-summary-value{color:var(--accent)}
+.ledger-summary-item.expense .ledger-summary-value{color:var(--red)}
+.ledger-summary-item.net .ledger-summary-value{color:var(--ink)}
+
+.category-breakdown{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.cat-bar-row{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.cat-bar-label{flex:0 0 72px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-bar-track{flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden}
+.cat-bar-fill{height:100%;background:var(--accent);border-radius:4px}
+.cat-bar-amount{flex:0 0 auto;color:var(--ink);font-weight:bold;white-space:nowrap}
+
+.ledger-list{display:flex;flex-direction:column;gap:0;padding-bottom:84px;touch-action:pan-y;flex:1 1 auto}
+.ledger-date-group{margin-bottom:4px}
+.ledger-date-title{font-size:12px;font-weight:bold;color:var(--muted);margin:14px 0 2px;padding:0 2px}
+.ledger-date-group:first-child .ledger-date-title{margin-top:0}
+.ledger-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.ledger-row:last-child{border-bottom:none}
+.ledger-row:hover{background:#fafafa}
+.ledger-cat-tag{flex:0 0 auto;font-size:11px;padding:3px 8px;border-radius:10px;background:#f2f2f2;color:var(--muted)}
+.ledger-main{flex:1;min-width:0}
+.ledger-account{font-size:11.5px;color:var(--muted);margin-top:2px}
+.ledger-memo{font-size:12px;color:var(--muted);margin-top:2px}
+.ledger-amount{flex:0 0 auto;font-weight:bold;font-size:14.5px;white-space:nowrap}
+.ledger-amount.income{color:var(--accent)}
+.ledger-amount.expense{color:var(--red)}
+
+.ledger-row.projected{border-style:dashed;opacity:.7}
+.ledger-row.projected .ledger-cat-tag{background:transparent;border:1px dashed var(--line)}
+.ledger-row.projected .ledger-amount{color:var(--muted)}
+
+.exp-empty{padding:26px 12px;text-align:center;color:var(--muted);font-size:13.5px}
+
+/* ===== 배당투자 ===== */
+.div-group-tabs{display:flex;gap:6px;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:6px;margin-bottom:14px}
+.div-group-btn{flex:1;background:transparent;border:none;padding:10px 8px;border-radius:8px;font-size:13.5px;font-weight:bold;color:var(--muted);cursor:pointer;font-family:inherit}
+.div-group-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.div-view{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.div-view.hidden{display:none}
+
+.holdings-summary{margin-bottom:8px}
+.holdings-summary-item{flex:1;min-width:110px;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.holdings-summary-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.holdings-summary-value{font-size:16px;font-weight:bold}
+.pl-positive{color:var(--red)}
+.pl-negative{color:#1e6fd9}
+
+.portfolio-summary{padding:4px 2px 16px}
+.portfolio-total-label{font-size:13px;color:var(--muted)}
+.portfolio-total-value{font-size:26px;font-weight:bold;margin:2px 0 4px}
+.portfolio-total-pl{font-size:14px;font-weight:bold;margin-bottom:14px}
+.portfolio-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#f0f0f0;margin-bottom:14px}
+.portfolio-bar-seg{height:100%}
+.portfolio-breakdown{display:flex;flex-direction:column;gap:12px}
+.portfolio-breakdown-row{display:flex;align-items:flex-start;gap:8px}
+.portfolio-breakdown-row.clickable{cursor:pointer}
+.portfolio-breakdown-row.clickable:hover{opacity:.8}
+.portfolio-dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;margin-top:6px}
+.portfolio-breakdown-label{flex:1;font-size:14px;font-weight:bold;color:var(--ink)}
+.portfolio-breakdown-pct{font-weight:normal;color:var(--muted);font-size:12px;margin-left:6px}
+.portfolio-breakdown-figures{flex:0 0 auto;text-align:right}
+.portfolio-breakdown-value{font-size:14.5px;font-weight:bold}
+.portfolio-breakdown-pl{font-size:12px;margin-top:2px}
+.holdings-section-title{font-size:13px;font-weight:bold;color:var(--muted);margin:4px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+
+.holdings-list,.tx-list,.dividend-list{display:flex;flex-direction:column;gap:0;padding-bottom:84px;touch-action:pan-y;flex:1 1 auto}
+.holding-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.holding-row:last-child{border-bottom:none}
+.holding-row:hover{background:#fafafa}
+.holding-icon{
+  flex:0 0 auto;width:38px;height:38px;border-radius:50%;color:#fff;font-weight:bold;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+}
+.holding-info{flex:1;min-width:0}
+.holding-name{font-weight:bold;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.holding-qty{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.holding-figures{flex:0 0 auto;text-align:right}
+.holding-value{font-weight:bold;font-size:14.5px;white-space:nowrap}
+.holding-pl{font-size:12px;margin-top:2px;white-space:nowrap}
+.holding-pl.positive{color:var(--red)}
+.holding-pl.negative{color:#1e6fd9}
+.holding-set-price{font-size:12.5px;color:var(--accent);font-weight:bold;white-space:nowrap}
+.holding-row.expanded{background:#fafafa}
+.holding-detail-panel{padding:4px 4px 14px 50px;border-bottom:1px solid var(--line)}
+.holding-detail-actions{display:flex;gap:8px;margin-bottom:8px}
+.holding-tx-list{display:flex;flex-direction:column;gap:0}
+.holding-tx-list .tx-row{padding:8px 0;border-bottom:1px solid var(--line)}
+.holding-tx-list .tx-row:last-child{border-bottom:none}
+.current-price-currency{display:flex;align-items:center;font-size:13px;color:var(--muted);flex:0 0 auto;padding:0 4px}
+
+.tx-row,.dividend-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.tx-row:last-child,.dividend-row:last-child{border-bottom:none}
+.tx-row:hover,.dividend-row:hover{background:#fafafa}
+.tx-type-tag{flex:0 0 auto;font-size:11px;padding:3px 8px;border-radius:10px}
+.tx-type-tag.buy{background:var(--accent-soft);color:var(--accent-dark)}
+.tx-type-tag.sell{background:#fbe4e1;color:var(--red)}
+.tx-main{flex:1;min-width:0}
+.tx-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tx-amount{flex:0 0 auto;font-weight:bold;font-size:14px;text-align:right;white-space:nowrap}
+
+.dividend-summary{padding:4px 2px 16px}
+.dividend-total-label{font-size:13px;color:var(--muted)}
+.dividend-total-value{font-size:26px;font-weight:bold;margin:2px 0 12px}
+.dividend-total-breakdown{display:flex;flex-direction:column;gap:6px}
+.dividend-total-breakdown-row{display:flex;justify-content:space-between;font-size:14px;font-weight:bold}
+.dividend-total-breakdown-row.muted{color:var(--muted);font-weight:normal}
+
+.monthly-chart-section-title{font-size:12px;color:var(--muted);margin:12px 0 6px}
+.monthly-chart-wrap{position:relative;margin-top:22px}
+.chart-tooltip{
+  position:absolute;bottom:calc(100% + 8px);transform:translateX(-50%);
+  background:var(--ink);color:#fff;font-size:12px;font-weight:bold;
+  padding:6px 10px;border-radius:8px;white-space:nowrap;z-index:5;pointer-events:none;
+}
+.chart-tooltip::after{
+  content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:var(--ink);
+}
+.monthly-chart{display:flex;align-items:flex-end;gap:4px;height:110px;padding:0 2px;margin-bottom:4px}
+.monthly-chart-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;gap:6px;min-width:0}
+.monthly-chart-bar-track{flex:1;display:flex;align-items:flex-end;width:100%;justify-content:center}
+.monthly-chart-bar{width:70%;max-width:22px;background:#e3e3e3;border-radius:3px 3px 0 0;transition:background .15s}
+.monthly-chart-bar-col:hover .monthly-chart-bar{background:var(--accent-soft)}
+.monthly-chart-bar-col.active .monthly-chart-bar{background:var(--accent)}
+.monthly-chart-bar-col.projected .monthly-chart-bar{background:transparent;border:1.5px dashed var(--accent)}
+.monthly-chart-bar-col.projected.active .monthly-chart-bar{background:var(--accent-soft)}
+.monthly-chart-label{font-size:10px;color:var(--muted)}
+.monthly-chart-label.active{color:var(--ink);font-weight:bold}
+
+.dividend-list-title-row{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.dividend-list-title-row span{font-size:13px;font-weight:bold;color:var(--ink)}
+
+.dividend-row.projected{border-style:dashed;opacity:.75}
+.projected-tag{font-size:10px;border:1px dashed var(--muted);border-radius:8px;padding:1px 6px;color:var(--muted);margin-left:4px}
+.dividend-row-icon{
+  flex:0 0 auto;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:bold;font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+}
+.dividend-group-row .tx-sub{font-weight:normal}
+
+.dividend-group-detail-subtitle{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.dividend-group-detail-rows{display:flex;flex-direction:column;gap:0;max-height:320px;overflow-y:auto}
+.dividend-group-detail-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.dividend-group-detail-row:last-child{border-bottom:none}
+.dividend-group-detail-row:hover{background:#fafafa}
+.dividend-group-detail-date{flex:0 0 auto;font-size:12.5px;color:var(--muted);width:78px}
+.dividend-group-detail-broker{flex:1;font-size:13.5px;font-weight:bold}
+.dividend-group-detail-amount{flex:0 0 auto;font-weight:bold;font-size:14px;white-space:nowrap}
+
+/* ===== 공통: 토글, FAB, 모달 ===== */
+.type-toggle{display:flex;gap:8px;margin-bottom:14px}
+.type-toggle-btn{flex:1;background:#fafafa;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:14px;font-weight:bold;color:var(--muted);cursor:pointer;font-family:inherit}
+.type-toggle-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.fab-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:62px;height:62px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:32px;font-weight:bold;
+  border:none;cursor:pointer;box-shadow:0 6px 16px rgba(14,159,110,.4);
+}
+.fab-btn:active{background:var(--accent-dark)}
+.fab-center{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100}
+.modal{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:var(--panel);border-radius:14px;padding:20px 22px;z-index:200;
+  width:92%;max-width:440px;max-height:88vh;overflow:auto;
+  box-shadow:0 10px 40px rgba(0,0,0,.3);
+}
+.modal h3{margin-top:0;color:var(--ink)}
+.modal-title-row{display:flex;align-items:center;justify-content:space-between}
+.modal-title-row h3{margin:0}
+.modal label{display:block;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.modal label input,.modal label select,.modal label textarea{
+  display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);
+  border-radius:6px;font-size:14px;font-family:inherit;color:var(--ink);background:var(--panel);
+}
+.cost-row{display:flex;gap:8px;margin-bottom:12px}
+.cost-row input{flex:2}
+.cost-row select{flex:1}
+.modal .checkbox-row{display:flex;align-items:center;gap:6px}
+.modal .checkbox-row input{width:auto;display:inline;margin:0}
+.modal-actions{display:flex;gap:8px;align-items:center;margin-top:16px}
+.spacer{flex:1}
+.help-text{font-size:12px;color:var(--muted);line-height:1.5}
+.hidden{display:none!important}
+
+.review-rows{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin-bottom:8px}
+.review-row{display:flex;align-items:flex-start;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.review-row .review-check{margin-top:10px;flex:0 0 auto}
+.review-fields{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.review-fields input,.review-fields select{
+  width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;font-family:inherit;color:var(--ink);background:var(--panel);
+}
+.review-fields .review-desc{grid-column:1 / -1}
+
+.toast{
+  position:fixed;top:calc(74px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  background:#2b2b28;color:#fff;padding:10px 18px;border-radius:20px;
+  font-size:13px;z-index:500;box-shadow:0 4px 16px rgba(0,0,0,.3);
+  max-width:90%;text-align:center;
+}
+
+@media (max-width:600px){
+  .header-top{padding:10px 12px 4px}
+  #app-header h1{font-size:16px}
+  .tab-btn{padding:7px 4px;font-size:12.5px}
+  #app-main{padding:10px}
+  .month-nav{padding:6px 6px}
+  .month-nav-btn{font-size:12px;padding:7px 8px}
+  .month-nav-label{font-size:13px}
+  .modal{width:94%;padding:16px 16px;max-height:92vh}
+}
