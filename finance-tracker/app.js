@@ -409,6 +409,22 @@ async function resizeImageToDataUrlCapped(file, maxDim, quality, maxBytes = 3.5 
 
 const DEFAULT_GROQ_VISION_MODEL = 'qwen/qwen3.8-27b';
 
+/** qwen3 계열은 사고(thinking) 모드를 지원하는데, 답변에 <think>...</think> 블록이 섞여 나올 수
+    있어서 제거하고 나서 JSON을 찾음. reasoning_effort:'none'으로 사고 과정 자체를 끄도록 요청하지만,
+    혹시 모델이 그래도 사고 블록을 붙여 보내는 경우에 대비한 안전장치임. */
+function extractJsonFromAiText(text) {
+  const withoutThink = text.replace(/<think>[\s\S]*?<\/think>/gi, '');
+  const jsonMatch = withoutThink.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new Error('AI 응답에서 JSON을 찾을 수 없습니다: ' + text.slice(0, 200));
+  }
+  try {
+    return JSON.parse(jsonMatch[0]);
+  } catch (e) {
+    throw new Error('AI 응답을 읽을 수 없습니다: ' + jsonMatch[0].slice(0, 200));
+  }
+}
+
 const SCREENSHOT_ANALYSIS_PROMPT = `당신은 은행/카드 앱에서 캡처한 거래내역 목록 스크린샷을 분석하는 도우미입니다. 사진에 보이는 모든 개별 거래를 빠짐없이 JSON으로 추출하세요.
 
 각 거래는 다음 필드를 가진 객체입니다:
@@ -444,6 +460,8 @@ async function analyzeScreenshotsForLedger(files, statusEl) {
         ],
       }],
       temperature: 0.1,
+      reasoning_effort: 'none',
+      max_tokens: 4096,
     }),
   });
   if (!res.ok) {
@@ -453,14 +471,7 @@ async function analyzeScreenshotsForLedger(files, statusEl) {
   const data = await res.json();
   const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
   if (!text) throw new Error('AI 응답이 비어있습니다');
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error('AI 응답에서 JSON을 찾을 수 없습니다');
-  let parsed;
-  try {
-    parsed = JSON.parse(jsonMatch[0]);
-  } catch (e) {
-    throw new Error('AI 응답을 읽을 수 없습니다');
-  }
+  const parsed = extractJsonFromAiText(text);
   const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
   return entries.filter(e => e && e.amount && (e.description || e.category));
 }
@@ -1186,6 +1197,8 @@ async function analyzeScreenshotsForTx(files) {
         ],
       }],
       temperature: 0.1,
+      reasoning_effort: 'none',
+      max_tokens: 4096,
     }),
   });
   if (!res.ok) {
@@ -1195,10 +1208,7 @@ async function analyzeScreenshotsForTx(files) {
   const data = await res.json();
   const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
   if (!text) throw new Error('AI 응답이 비어있습니다');
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error('AI 응답에서 JSON을 찾을 수 없습니다');
-  let parsed;
-  try { parsed = JSON.parse(jsonMatch[0]); } catch (e) { throw new Error('AI 응답을 읽을 수 없습니다'); }
+  const parsed = extractJsonFromAiText(text);
   const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
   return entries.filter(e => e && e.quantity && e.price && (e.name || e.ticker));
 }
