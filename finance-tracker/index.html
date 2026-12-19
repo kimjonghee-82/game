@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>가계부 · 배당투자</title>
+<meta name="theme-color" content="#0e9f6e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="가계부·배당">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<header id="app-header">
+  <div class="header-top">
+    <h1>가계부 · 배당투자</h1>
+    <div class="header-actions">
+      <button id="btn-settings" title="설정">⚙️</button>
+    </div>
+  </div>
+  <nav id="tab-nav">
+    <button class="tab-btn active" data-tab="ledger">가계부</button>
+    <button class="tab-btn" data-tab="dividend">배당투자</button>
+  </nav>
+</header>
+
+<main id="app-main">
+
+  <!-- ================= 가계부 ================= -->
+  <section id="tab-ledger" class="tab-panel active">
+    <div class="month-nav">
+      <button id="ledger-prev-month" class="btn small month-nav-btn">◀ 이전달</button>
+      <div class="month-nav-label" id="ledger-month-label"></div>
+      <button id="ledger-next-month" class="btn small month-nav-btn">다음달 ▶</button>
+      <button id="ledger-today-btn" class="btn small ghost">이번달</button>
+    </div>
+
+    <div class="ledger-toolbar">
+      <button id="btn-import-screenshot" type="button" class="btn small ghost">📷 스크린샷으로 가져오기</button>
+      <input type="file" id="screenshot-photo-input" accept="image/*" multiple class="hidden">
+    </div>
+
+    <div class="ledger-summary" id="ledger-summary">
+      <div class="ledger-summary-item income">
+        <div class="ledger-summary-label">수입</div>
+        <div class="ledger-summary-value" id="ledger-total-income"></div>
+      </div>
+      <div class="ledger-summary-item expense">
+        <div class="ledger-summary-label">지출</div>
+        <div class="ledger-summary-value" id="ledger-total-expense"></div>
+      </div>
+      <div class="ledger-summary-item net">
+        <div class="ledger-summary-label">순액</div>
+        <div class="ledger-summary-value" id="ledger-total-net"></div>
+      </div>
+    </div>
+    <div class="help-text ledger-projected-note hidden" id="ledger-total-projected"></div>
+
+    <div class="category-breakdown" id="ledger-category-breakdown"></div>
+
+    <div id="ledger-list" class="ledger-list"></div>
+    <button id="btn-add-ledger" class="fab-btn fab-center" title="가계부 항목 추가">+</button>
+  </section>
+
+  <!-- ================= 배당투자 ================= -->
+  <section id="tab-dividend" class="tab-panel">
+    <div class="div-group-tabs" id="div-group-tabs"></div>
+
+    <!-- 보유종목 -->
+    <div id="div-view-holdings" class="div-view">
+      <div class="ledger-toolbar">
+        <button id="btn-import-tx-screenshot" type="button" class="btn small ghost">📷 거래내역 스크린샷으로 가져오기</button>
+        <input type="file" id="tx-screenshot-photo-input" accept="image/*" multiple class="hidden">
+      </div>
+      <div class="holdings-summary" id="holdings-summary"></div>
+      <div id="holdings-list" class="holdings-list"></div>
+    </div>
+
+    <!-- 배당내역 -->
+    <div id="div-view-dividends" class="div-view hidden">
+      <div class="month-nav">
+        <button id="dividend-prev-year" class="btn small month-nav-btn">◀ 이전해</button>
+        <div class="month-nav-label" id="dividend-year-label"></div>
+        <button id="dividend-next-year" class="btn small month-nav-btn">다음해 ▶</button>
+      </div>
+      <div class="dividend-summary" id="dividend-summary"></div>
+      <div id="dividend-monthly-chart"></div>
+      <div class="dividend-list-title-row">
+        <span id="dividend-list-title"></span>
+        <button type="button" id="dividend-clear-month-btn" class="btn small ghost hidden">전체 보기</button>
+      </div>
+      <div id="dividend-list" class="dividend-list"></div>
+    </div>
+
+    <button id="btn-add-dividend-tab" class="fab-btn fab-center" title="추가">+</button>
+  </section>
+
+</main>
+
+<!-- ============ 모달들 ============ -->
+
+<div id="modal-backdrop" class="modal-backdrop hidden"></div>
+
+<!-- 가계부 항목 편집 -->
+<div id="modal-ledger" class="modal hidden">
+  <div class="modal-title-row">
+    <h3 id="ledger-modal-title">항목 추가</h3>
+  </div>
+  <input type="hidden" id="ledger-id">
+  <input type="hidden" id="ledger-recurring-id">
+
+  <div class="type-toggle" id="ledger-type-toggle">
+    <button type="button" class="type-toggle-btn active" data-type="expense">지출</button>
+    <button type="button" class="type-toggle-btn" data-type="income">수입</button>
+  </div>
+
+  <label>날짜 <input type="date" id="ledger-date"></label>
+  <label>카테고리
+    <select id="ledger-category"></select>
+  </label>
+  <label>금액 <input type="number" id="ledger-amount" placeholder="0" inputmode="numeric"></label>
+  <label>계좌/카드
+    <input type="text" id="ledger-account" list="ledger-account-list" placeholder="예: 국민은행, 농협, 신한카드, 현금">
+    <datalist id="ledger-account-list">
+      <option value="국민은행">
+      <option value="농협">
+      <option value="신한카드">
+      <option value="현금">
+    </datalist>
+  </label>
+  <label>메모 <input type="text" id="ledger-memo" placeholder="선택 입력"></label>
+  <label class="checkbox-row"><input type="checkbox" id="ledger-recurring-checkbox"> 매달 반복되는 고정비예요</label>
+
+  <div class="modal-actions">
+    <button id="ledger-delete-btn" class="btn danger">삭제</button>
+    <div class="spacer"></div>
+    <button id="ledger-cancel-btn" class="btn ghost">취소</button>
+    <button id="ledger-save-btn" class="btn primary">저장</button>
+  </div>
+</div>
+
+<!-- 거래내역(매수/매도) 편집 -->
+<div id="modal-tx" class="modal hidden">
+  <div class="modal-title-row">
+    <h3 id="tx-modal-title">거래 추가</h3>
+  </div>
+  <input type="hidden" id="tx-id">
+
+  <div class="type-toggle" id="tx-type-toggle">
+    <button type="button" class="type-toggle-btn active" data-type="buy">매수</button>
+    <button type="button" class="type-toggle-btn" data-type="sell">매도</button>
+  </div>
+
+  <label>날짜 <input type="date" id="tx-date"></label>
+  <label>증권사
+    <select id="tx-broker">
+      <option value="토스">토스</option>
+      <option value="키움">키움</option>
+      <option value="LS">LS</option>
+      <option value="기타">기타</option>
+    </select>
+  </label>
+  <label>계좌 종류
+    <select id="tx-account-type">
+      <option value="일반">일반</option>
+      <option value="연금저축">연금저축</option>
+      <option value="ISA">ISA</option>
+      <option value="IRP">IRP</option>
+      <option value="기타">기타</option>
+    </select>
+  </label>
+  <label>종목코드 <input type="text" id="tx-ticker" placeholder="예: 005930"></label>
+  <label>종목명 <input type="text" id="tx-name" placeholder="예: 삼성전자"></label>
+  <div class="cost-row">
+    <input type="number" id="tx-quantity" placeholder="수량">
+    <input type="number" id="tx-price" placeholder="단가">
+    <select id="tx-currency">
+      <option value="KRW">KRW</option>
+      <option value="USD">USD</option>
+    </select>
+  </div>
+  <label>메모 <input type="text" id="tx-memo" placeholder="선택 입력"></label>
+
+  <div class="modal-actions">
+    <button id="tx-delete-btn" class="btn danger">삭제</button>
+    <div class="spacer"></div>
+    <button id="tx-cancel-btn" class="btn ghost">취소</button>
+    <button id="tx-save-btn" class="btn primary">저장</button>
+  </div>
+</div>
+
+<!-- 거래내역 스크린샷 인식 결과 검토 -->
+<div id="modal-tx-screenshot-review" class="modal hidden">
+  <div class="modal-title-row">
+    <h3>인식된 거래 확인</h3>
+  </div>
+  <label>증권사 (전체 적용)
+    <select id="tx-screenshot-broker">
+      <option value="토스">토스</option>
+      <option value="키움">키움</option>
+      <option value="LS">LS</option>
+      <option value="기타">기타</option>
+    </select>
+  </label>
+  <label>계좌 종류 (전체 적용)
+    <select id="tx-screenshot-account-type">
+      <option value="일반">일반</option>
+      <option value="연금저축">연금저축</option>
+      <option value="ISA">ISA</option>
+      <option value="IRP">IRP</option>
+      <option value="기타">기타</option>
+    </select>
+  </label>
+  <div id="tx-screenshot-review-rows" class="review-rows"></div>
+  <div class="modal-actions">
+    <div class="spacer"></div>
+    <button id="tx-screenshot-cancel-btn" class="btn ghost">취소</button>
+    <button id="tx-screenshot-confirm-btn" class="btn primary">선택한 항목 추가</button>
+  </div>
+</div>
+
+<!-- 배당 내역 편집 -->
+<div id="modal-dividend" class="modal hidden">
+  <div class="modal-title-row">
+    <h3 id="dividend-modal-title">배당 추가</h3>
+  </div>
+  <input type="hidden" id="dividend-id">
+
+  <label>지급일 <input type="date" id="dividend-date"></label>
+  <label>증권사
+    <select id="dividend-broker">
+      <option value="토스">토스</option>
+      <option value="키움">키움</option>
+      <option value="LS">LS</option>
+      <option value="기타">기타</option>
+    </select>
+  </label>
+  <label>계좌 종류
+    <select id="dividend-account-type">
+      <option value="일반">일반</option>
+      <option value="연금저축">연금저축</option>
+      <option value="ISA">ISA</option>
+      <option value="IRP">IRP</option>
+      <option value="기타">기타</option>
+    </select>
+  </label>
+  <label>종목코드 <input type="text" id="dividend-ticker" placeholder="예: 005930"></label>
+  <label>종목명 <input type="text" id="dividend-name" placeholder="예: 삼성전자"></label>
+  <div class="cost-row">
+    <input type="number" id="dividend-amount" placeholder="세후 수령액">
+    <select id="dividend-currency">
+      <option value="KRW">KRW</option>
+      <option value="USD">USD</option>
+    </select>
+  </div>
+  <label>메모 <input type="text" id="dividend-memo" placeholder="선택 입력"></label>
+
+  <div class="modal-actions">
+    <button id="dividend-delete-btn" class="btn danger">삭제</button>
+    <div class="spacer"></div>
+    <button id="dividend-cancel-btn" class="btn ghost">취소</button>
+    <button id="dividend-save-btn" class="btn primary">저장</button>
+  </div>
+</div>
+
+<!-- 배당 세부 내역 (같은 날 여러 계좌 수령) -->
+<div id="modal-dividend-group-detail" class="modal hidden">
+  <div class="modal-title-row">
+    <h3 id="dividend-group-detail-title">배당 상세</h3>
+  </div>
+  <div id="dividend-group-detail-subtitle" class="dividend-group-detail-subtitle"></div>
+  <div id="dividend-group-detail-rows" class="dividend-group-detail-rows"></div>
+  <div class="modal-actions">
+    <div class="spacer"></div>
+    <button id="dividend-group-detail-close-btn" class="btn ghost">닫기</button>
+  </div>
+</div>
+
+<!-- 보유종목 현재가 입력 -->
+<div id="modal-current-price" class="modal hidden">
+  <div class="modal-title-row">
+    <h3>현재가 입력</h3>
+  </div>
+  <input type="hidden" id="current-price-key">
+  <p class="help-text" id="current-price-label" style="margin-bottom:10px;font-weight:bold;color:var(--ink)"></p>
+  <div class="cost-row">
+    <input type="number" id="current-price-input" placeholder="현재가">
+    <span class="current-price-currency" id="current-price-currency-label"></span>
+  </div>
+  <div class="modal-actions">
+    <div class="spacer"></div>
+    <button id="current-price-cancel-btn" class="btn ghost">취소</button>
+    <button id="current-price-save-btn" class="btn primary">저장</button>
+  </div>
+</div>
+
+<!-- 예수금 입력 -->
+<div id="modal-cash-balance" class="modal hidden">
+  <div class="modal-title-row">
+    <h3>예수금 입력</h3>
+  </div>
+  <label>예수금(원) <input type="number" id="cash-balance-input" placeholder="0"></label>
+  <div class="modal-actions">
+    <div class="spacer"></div>
+    <button id="cash-balance-cancel-btn" class="btn ghost">취소</button>
+    <button id="cash-balance-save-btn" class="btn primary">저장</button>
+  </div>
+</div>
+
+<!-- 스크린샷 인식 결과 검토 -->
+<div id="modal-screenshot-review" class="modal hidden">
+  <div class="modal-title-row">
+    <h3>인식된 거래 확인</h3>
+  </div>
+  <label>계좌/카드 (전체 적용)
+    <input type="text" id="screenshot-account" list="ledger-account-list" placeholder="예: 신한카드">
+  </label>
+  <div id="screenshot-review-rows" class="review-rows"></div>
+  <span id="screenshot-review-status" class="status-text"></span>
+  <div class="modal-actions">
+    <div class="spacer"></div>
+    <button id="screenshot-cancel-btn" class="btn ghost">취소</button>
+    <button id="screenshot-confirm-btn" class="btn primary">선택한 항목 추가</button>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div id="modal-settings" class="modal hidden">
+  <h3>설정</h3>
+  <h4>거래내역 스크린샷 자동 인식용 Groq API 키</h4>
+  <input type="password" id="settings-groq-key" placeholder="gsk_...">
+  <p class="help-text"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com에서 무료로 발급받기</a></p>
+  <div class="modal-actions">
+    <div class="spacer"></div>
+    <button id="settings-close-btn" class="btn ghost">닫기</button>
+    <button id="settings-save-btn" class="btn primary">저장</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
