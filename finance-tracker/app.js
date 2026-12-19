@@ -1083,8 +1083,17 @@ function openDividendModalFromProjection(projId) {
   openModal('modal-dividend');
 }
 document.getElementById('btn-add-dividend-tab').addEventListener('click', () => {
-  if (divGroup === 'holdings') openTxModal(null);
+  if (divGroup === 'holdings') openModal('modal-tx-add-choice');
   else openDividendModal(null);
+});
+document.getElementById('tx-add-choice-cancel-btn').addEventListener('click', () => closeModal('modal-tx-add-choice'));
+document.getElementById('tx-add-choice-manual').addEventListener('click', () => {
+  closeModal('modal-tx-add-choice');
+  openTxModal(null);
+});
+document.getElementById('tx-add-choice-screenshot').addEventListener('click', () => {
+  closeModal('modal-tx-add-choice');
+  document.getElementById('tx-screenshot-photo-input').click();
 });
 
 /* -------- 거래내역(매수/매도) 모달 -------- */
@@ -1251,10 +1260,6 @@ document.getElementById('tx-screenshot-review-rows').addEventListener('change', 
   else if (e.target.classList.contains('review-quantity')) entry.quantity = Number(e.target.value);
   else if (e.target.classList.contains('review-price')) entry.price = Number(e.target.value);
   else if (e.target.classList.contains('review-currency')) entry.currency = e.target.value;
-});
-
-document.getElementById('btn-import-tx-screenshot').addEventListener('click', () => {
-  document.getElementById('tx-screenshot-photo-input').click();
 });
 
 document.getElementById('tx-screenshot-photo-input').addEventListener('change', async (e) => {

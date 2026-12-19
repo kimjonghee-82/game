@@ -71,6 +71,10 @@ body{
 .btn.danger{background:#fff;border-color:var(--red);color:var(--red)}
 .btn.small{padding:4px 10px;font-size:12px}
 
+.choice-rows{display:flex;flex-direction:column;gap:10px;margin:4px 0 4px}
+.choice-btn{width:100%;text-align:left;padding:14px 16px;font-size:15px;font-weight:bold;border-radius:12px}
+.choice-btn:hover{background:#fafafa}
+
 /* ===== 월 이동 바 ===== */
 .month-nav{
   display:flex;align-items:center;gap:8px;

@@ -70,10 +70,7 @@
 
     <!-- 보유종목 -->
     <div id="div-view-holdings" class="div-view">
-      <div class="ledger-toolbar">
-        <button id="btn-import-tx-screenshot" type="button" class="btn small ghost">📷 거래내역 스크린샷으로 가져오기</button>
-        <input type="file" id="tx-screenshot-photo-input" accept="image/*" multiple class="hidden">
-      </div>
+      <input type="file" id="tx-screenshot-photo-input" accept="image/*" multiple class="hidden">
       <div class="holdings-summary" id="holdings-summary"></div>
       <div id="holdings-list" class="holdings-list"></div>
     </div>
@@ -138,6 +135,21 @@
     <div class="spacer"></div>
     <button id="ledger-cancel-btn" class="btn ghost">취소</button>
     <button id="ledger-save-btn" class="btn primary">저장</button>
+  </div>
+</div>
+
+<!-- 거래 추가 방법 선택 -->
+<div id="modal-tx-add-choice" class="modal hidden">
+  <div class="modal-title-row">
+    <h3>거래 추가</h3>
+  </div>
+  <div class="choice-rows">
+    <button type="button" id="tx-add-choice-manual" class="btn choice-btn">✏️ 직접 입력</button>
+    <button type="button" id="tx-add-choice-screenshot" class="btn choice-btn">📷 스크린샷으로 가져오기</button>
+  </div>
+  <div class="modal-actions">
+    <div class="spacer"></div>
+    <button id="tx-add-choice-cancel-btn" class="btn ghost">취소</button>
   </div>
 </div>
 
