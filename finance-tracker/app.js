@@ -576,6 +576,13 @@ document.getElementById('div-group-tabs').addEventListener('click', (e) => {
   renderDividendTab();
 });
 
+/** 종목코드(ticker)가 비어있을 수 있어서(스크린샷에 코드가 안 보이는 경우가 많음) ticker만으로
+    키를 만들면 서로 다른 종목이 같은 빈 문자열 키로 뭉쳐버림. ticker가 있으면 그걸 쓰고,
+    없으면 종목명으로 대신함. */
+function holdingKey(broker, accountType, ticker, name) {
+  return broker + '|' + (accountType || '일반') + '|' + (ticker || name || '');
+}
+
 /** 매수/매도 거래내역으로부터 종목별 보유수량·평균단가(이동평균법)를 계산 */
 /** 같은 종목이라도 계좌 종류(일반/연금저축/ISA/IRP 등)가 다르면 별도 보유로 취급함
     (실제로도 계좌 간에는 매매 단가가 섞이지 않고, 세금 처리도 계좌별로 다름). */
@@ -584,7 +591,7 @@ function computeHoldings(transactions) {
   const sorted = [...transactions].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
   sorted.forEach(tx => {
     const accountType = tx.accountType || '일반';
-    const key = tx.broker + '|' + accountType + '|' + tx.ticker;
+    const key = holdingKey(tx.broker, accountType, tx.ticker, tx.name);
     if (!byKey[key]) byKey[key] = { key, broker: tx.broker, accountType, ticker: tx.ticker, name: tx.name, currency: tx.currency, quantity: 0, totalCost: 0 };
     const h = byKey[key];
     h.name = tx.name || h.name;
@@ -721,7 +728,7 @@ async function renderHoldingsView() {
 
 /** 보유종목을 탭하면 펼쳐지는 패널: 현재가 입력 버튼과 그 종목의 매수/매도 거래내역을 보여줌. */
 function renderHoldingDetail(h) {
-  const txs = loadTransactions().filter(t => (t.broker + '|' + (t.accountType || '일반') + '|' + t.ticker) === h.key)
+  const txs = loadTransactions().filter(t => holdingKey(t.broker, t.accountType, t.ticker, t.name) === h.key)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
   return `
     <div class="holding-detail-panel">
@@ -1174,9 +1181,10 @@ document.getElementById('tx-delete-btn').addEventListener('click', () => {
 
 /* -------- 거래내역 스크린샷으로 가져오기 -------- */
 
-const TX_SCREENSHOT_ANALYSIS_PROMPT = `당신은 증권사 앱에서 캡처한 거래내역(매수/매도 체결 내역) 스크린샷을 분석하는 도우미입니다. 사진에 보이는 모든 개별 거래를 빠짐없이 JSON으로 추출하세요.
+const TX_SCREENSHOT_ANALYSIS_PROMPT = `당신은 증권사 앱에서 캡처한 스크린샷을 분석하는 도우미입니다. 스크린샷은 아래 두 종류 중 하나이며, 사진에 보이는 모든 개별 항목을 빠짐없이 JSON으로 추출하세요.
 
-각 거래는 다음 필드를 가진 객체입니다:
+(A) 거래내역/체결내역: 날짜별로 개별 매수/매도 체결이 나열된 화면. 이 경우 각 항목을 아래 필드로:
+- kind: "transaction"
 - date: "YYYY-MM-DD" 형식. 연도가 안 보이면 올해(${todayStr().slice(0, 4)})로 추정하세요.
 - ticker: 종목코드(보이면), 안 보이면 빈 문자열
 - name: 종목명
@@ -1185,8 +1193,47 @@ const TX_SCREENSHOT_ANALYSIS_PROMPT = `당신은 증권사 앱에서 캡처한 �
 - price: 체결 단가(숫자만, 콤마 제거)
 - currency: "KRW" 또는 "USD"(원화 표시면 KRW, 달러면 USD)
 
+(B) 보유종목 현황: 개별 거래 날짜 없이 종목별 보유수량 + 평가금액 + 손익(금액)만 보이는 화면("내 주식", "보유종목" 등). 이 경우 각 종목을 아래 필드로:
+- kind: "holding"
+- ticker: 종목코드(보이면), 안 보이면 빈 문자열
+- name: 종목명
+- quantity: 보유수량(숫자만)
+- marketValue: 평가금액(현재가치, 숫자만, 콤마 제거)
+- profitLossAmount: 손익 금액(숫자만, 손실이면 음수로)
+- currency: "KRW" 또는 "USD"(원화 표시면 KRW, 달러면 USD)
+
 반드시 아래 형식의 순수 JSON만 응답하세요(설명 텍스트 없이):
-{"entries": [{"date":"2026-12-01","ticker":"005930","name":"삼성전자","type":"buy","quantity":10,"price":77000,"currency":"KRW"}, ...]}`;
+{"entries": [{"kind":"transaction","date":"2026-12-01","ticker":"005930","name":"삼성전자","type":"buy","quantity":10,"price":77000,"currency":"KRW"}, {"kind":"holding","ticker":"","name":"대한항공","quantity":427,"marketValue":12660550,"profitLossAmount":3523011,"currency":"KRW"}]}`;
+
+/** "보유종목 현황" 화면(개별 거래 날짜 없이 수량+평가금액+손익만 보이는 스크린샷)에서 뽑아낸 항목은
+    평단가/현재가를 몰라서 그대로 거래로 저장할 수 없음. 평가금액과 손익으로 역산해서(매입원가 =
+    평가금액 - 손익, 평단가 = 매입원가/수량, 현재가 = 평가금액/수량) 지금 한 번에 "매수"한 것처럼
+    만들고, 동시에 현재가도 같이 채워서 손익이 바로 보이게 함. */
+function normalizeScreenshotTxEntry(e) {
+  if (e && e.kind === 'holding') {
+    const quantity = Number(e.quantity);
+    const marketValue = Number(e.marketValue);
+    if (!quantity || !marketValue) return null;
+    const pl = Number(e.profitLossAmount) || 0;
+    const totalCost = marketValue - pl;
+    return {
+      kind: 'holding',
+      date: todayStr(), type: 'buy',
+      ticker: e.ticker || '', name: e.name || '',
+      quantity, price: Math.round(totalCost / quantity),
+      currentPrice: Math.round(marketValue / quantity),
+      currency: e.currency === 'USD' ? 'USD' : 'KRW',
+    };
+  }
+  return {
+    kind: 'transaction',
+    date: e && e.date || todayStr(),
+    type: e && e.type === 'sell' ? 'sell' : 'buy',
+    ticker: e && e.ticker || '', name: e && e.name || '',
+    quantity: Number(e && e.quantity), price: Number(e && e.price),
+    currency: e && e.currency === 'USD' ? 'USD' : 'KRW',
+  };
+}
 
 async function analyzeScreenshotsForTx(files) {
   const settings = loadSettings();
@@ -1218,8 +1265,10 @@ async function analyzeScreenshotsForTx(files) {
   const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
   if (!text) throw new Error('AI 응답이 비어있습니다');
   const parsed = extractJsonFromAiText(text);
-  const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
-  return entries.filter(e => e && e.quantity && e.price && (e.name || e.ticker));
+  const rawEntries = Array.isArray(parsed.entries) ? parsed.entries : [];
+  return rawEntries
+    .map(normalizeScreenshotTxEntry)
+    .filter(e => e && e.quantity && e.price && (e.name || e.ticker));
 }
 
 let pendingTxScreenshotEntries = [];
@@ -1230,6 +1279,7 @@ function renderTxScreenshotReviewRows() {
     <div class="review-row" data-idx="${i}">
       <input type="checkbox" class="review-check" ${e.include ? 'checked' : ''}>
       <div class="review-fields">
+        ${e.kind === 'holding' ? `<div class="review-hint">보유종목 현황에서 인식 · 평단가·현재가 자동 계산됨 (현재가 ${fmtAmount(e.currentPrice)} ${e.currency})</div>` : ''}
         <input type="date" class="review-date" value="${escapeHtml(e.date || todayStr())}">
         <select class="review-type">
           <option value="buy"${e.type === 'buy' ? ' selected' : ''}>매수</option>
@@ -1238,7 +1288,7 @@ function renderTxScreenshotReviewRows() {
         <input type="text" class="review-ticker" value="${escapeHtml(e.ticker || '')}" placeholder="종목코드">
         <input type="text" class="review-name" value="${escapeHtml(e.name || '')}" placeholder="종목명">
         <input type="number" class="review-quantity" value="${e.quantity}" placeholder="수량">
-        <input type="number" class="review-price" value="${e.price}" placeholder="단가">
+        <input type="number" class="review-price" value="${e.price}" placeholder="단가(평단가)">
         <select class="review-currency">
           <option value="KRW"${e.currency !== 'USD' ? ' selected' : ''}>KRW</option>
           <option value="USD"${e.currency === 'USD' ? ' selected' : ''}>USD</option>
@@ -1287,18 +1337,25 @@ document.getElementById('tx-screenshot-confirm-btn').addEventListener('click', (
   const toAdd = pendingTxScreenshotEntries.filter(e => e.include && e.quantity && e.price);
   if (!toAdd.length) { toast('추가할 항목을 선택해주세요'); return; }
   const txs = loadTransactions();
+  const prices = loadCurrentPrices();
   toAdd.forEach(e => {
+    const currency = e.currency === 'USD' ? 'USD' : 'KRW';
     txs.push({
       id: uid(), createdAt: Date.now(),
       date: e.date, broker, accountType, ticker: e.ticker || '', name: e.name || '',
       type: e.type === 'sell' ? 'sell' : 'buy', quantity: e.quantity, price: e.price,
-      currency: e.currency === 'USD' ? 'USD' : 'KRW', memo: '',
+      currency, memo: '',
     });
+    if (e.kind === 'holding' && e.currentPrice) {
+      const key = holdingKey(broker, accountType, e.ticker, e.name);
+      prices[key] = { price: e.currentPrice, currency, updatedAt: Date.now() };
+    }
   });
   saveTransactions(txs);
+  saveCurrentPrices(prices);
   closeModal('modal-tx-screenshot-review');
   renderDividendTab();
-  toast(`${toAdd.length}건을 거래내역에 추가했습니다`);
+  toast(`${toAdd.length}건을 추가했습니다`);
 });
 
 /* -------- 배당내역 모달 -------- */
