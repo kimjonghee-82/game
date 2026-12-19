@@ -407,7 +407,7 @@ async function resizeImageToDataUrlCapped(file, maxDim, quality, maxBytes = 3.5 
   }
 }
 
-const DEFAULT_GROQ_VISION_MODEL = 'qwen/qwen3.6-27b';
+const DEFAULT_GROQ_VISION_MODEL = 'qwen/qwen3.8-27b';
 
 const SCREENSHOT_ANALYSIS_PROMPT = `당신은 은행/카드 앱에서 캡처한 거래내역 목록 스크린샷을 분석하는 도우미입니다. 사진에 보이는 모든 개별 거래를 빠짐없이 JSON으로 추출하세요.
 
@@ -555,8 +555,8 @@ let divGroup = 'holdings'; // 'holdings' | 'dividends'
 
 function renderDivGroupTabs() {
   document.getElementById('div-group-tabs').innerHTML = `
-    <button type="button" class="div-group-btn${divGroup === 'holdings' ? ' active' : ''}" data-group="holdings">보유종목</button>
-    <button type="button" class="div-group-btn${divGroup === 'dividends' ? ' active' : ''}" data-group="dividends">배당내역</button>`;
+    <button type="button" class="div-group-btn${divGroup === 'holdings' ? ' active' : ''}" data-group="holdings">종목</button>
+    <button type="button" class="div-group-btn${divGroup === 'dividends' ? ' active' : ''}" data-group="dividends">배당</button>`;
 }
 document.getElementById('div-group-tabs').addEventListener('click', (e) => {
   const btn = e.target.closest('.div-group-btn');
@@ -955,12 +955,10 @@ async function renderDividendView() {
   const grandTotalKrw = actualTotalKrw + projectedTotalKrw;
 
   document.getElementById('dividend-summary').innerHTML = `
-    <div class="dividend-total-label">${dividendYear}년 받은 총 배당금</div>
     <div class="dividend-total-value">${fmtAmount(Math.round(grandTotalKrw))}원</div>
-    <div class="dividend-total-breakdown">
-      <div class="dividend-total-breakdown-row"><span>받은 배당금</span><span>${fmtAmount(Math.round(actualTotalKrw))}원</span></div>
-      ${projectedTotalKrw ? `<div class="dividend-total-breakdown-row muted"><span>예상 배당금 ⓘ</span><span>${fmtAmount(Math.round(projectedTotalKrw))}원</span></div>` : ''}
-    </div>`;
+    ${projectedTotalKrw ? `<div class="dividend-total-breakdown">
+      <div class="dividend-total-breakdown-row muted"><span>예상 배당금 ⓘ</span><span>${fmtAmount(Math.round(projectedTotalKrw))}원</span></div>
+    </div>` : ''}`;
 
   const combinedForChart = [...yearActualDivs, ...yearProjectedDivs];
   if (combinedForChart.length) {
